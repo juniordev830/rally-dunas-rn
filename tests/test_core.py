@@ -17,6 +17,27 @@ class RallyTests(unittest.TestCase):
         self.assertEqual(game.finish(), 0.05)
         self.assertTrue(game.finished)
 
+    def test_extra_checkpoint_cannot_block_finish(self):
+        game = Rally(1)
+        game.start()
+        game.tick(.5, 0, .05)
+        game.checkpoint(0)
+        with self.assertRaises(ValueError):
+            game.checkpoint(1)
+        self.assertEqual(game.next_checkpoint, 1)
+        self.assertEqual(game.finish(), .05)
+
+    def test_checkpoint_requires_integer_index(self):
+        for index in (False, 0.0, "0", -1):
+            with self.subTest(index=index):
+                game = Rally(1)
+                game.start()
+                with self.assertRaises(ValueError):
+                    game.checkpoint(index)
+                self.assertEqual(game.next_checkpoint, 0)
+                game.checkpoint(0)
+                self.assertEqual(game.finish(), 0.0)
+
     def test_pause_and_reset(self):
         game = Rally(1)
         game.start()
