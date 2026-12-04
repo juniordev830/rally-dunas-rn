@@ -19,4 +19,5 @@ jobs:
       - name: Driving rules tests
         run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --script tests/test_driving_rules.gd
       - name: Scene smoke test
-        run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --quit-after 5
+        timeout-minutes: 2
+        run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --script tests/test_scene_start.gd

@@ -25,9 +25,10 @@
 ### Verificações
 ```bash
 godot --headless --path . --script tests/test_driving_rules.gd
+godot --headless --path . --script tests/test_scene_start.gd
 ```
 
-A CI também inicia a cena em Godot headless por alguns frames.
+O teste de cena verifica que um checkout limpo inicializa o carro, a câmera, o HUD e o cronômetro, sem precisar abrir o editor.
 
 ### Limitações
 Não há física de pneus realista, colisão de rochas, múltiplos carros, áudio, savegame, pista de competição oficial ou mapas geográficos reais. Os visuais são gerados por código e ainda precisam de validação na janela do editor. O projeto é uma demonstração de programação gráfica e simulação.
