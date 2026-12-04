@@ -6,7 +6,7 @@ const TERRAIN_HALF := 88.0
 const TERRAIN_STEPS := 44
 const RECORD_PATH := "user://rally_best_time.txt"
 
-var car: DuneRallyCar
+var car: Car
 var camera: Camera3D
 var hud: Label
 var elapsed := 0.0
