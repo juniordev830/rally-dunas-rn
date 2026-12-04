@@ -86,7 +86,7 @@ Usar referências visuais autorizadas e evitar representar áreas sensíveis com
 
 ### Testes do núcleo Python
 
-Veículo cinemático 2D, passagem obrigatória por checkpoints, cronometragem, pausa e reinício.
+Veículo cinemático 2D, passagem obrigatória por checkpoints, cronometragem, pausa e reinício. Os checkpoints são índices inteiros a partir de zero. Um índice fora do circuito é rejeitado e não invalida a chegada após o último checkpoint.
 
 O arquivo `core.py` contém a implementação executável em Python 3.11+ e `tests/test_core.py` cobre regras, entradas inválidas e repetibilidade. O núcleo Python roda de forma independente da versão visual.
 

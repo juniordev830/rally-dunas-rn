@@ -61,6 +61,8 @@ class Rally:
         self.time += dt
 
     def checkpoint(self, index):
+        if type(index) is not int or not 0 <= index < self.checkpoints:
+            raise ValueError("checkpoint index must be a valid integer")
         if not self.running or self.paused or index != self.next_checkpoint:
             raise ValueError("checkpoint out of order or race not running")
         self.next_checkpoint += 1
