@@ -28,7 +28,7 @@ godot --headless --path . --script tests/test_driving_rules.gd
 godot --headless --path . --script tests/test_scene_start.gd
 ```
 
-O teste de cena verifica que um checkout limpo inicializa o carro, a câmera, o HUD e o cronômetro, sem precisar abrir o editor.
+O teste de cena verifica a inicialização em checkout limpo e confirma que o destaque muda ao cruzar cada checkpoint, sem precisar abrir o editor.
 
 ### Limitações
 Não há física de pneus realista, colisão de rochas, múltiplos carros, áudio, savegame, pista de competição oficial ou mapas geográficos reais. Os visuais são gerados por código e ainda precisam de validação na janela do editor. O projeto é uma demonstração de programação gráfica e simulação.
@@ -48,7 +48,7 @@ O tempo só é registrado ao concluir a corrida. Empates, tempos inválidos e te
 
 #### Navegação até os portais
 
-O HUD agora apresenta a **distância ao próximo checkpoint** e indica se ele fica à frente, atrás, à esquerda ou à direita **em relação ao sentido atual do carro**. Assim, o jogador não precisa depender apenas dos pilares coloridos para se orientar.
+O HUD agora apresenta a **distância ao próximo checkpoint** e indica se ele fica à frente, atrás, à esquerda ou à direita **em relação ao sentido atual do carro**. O portal ativo aparece em turquesa; ao cruzá-lo, o destaque passa ao próximo e desaparece na chegada.
 
 Ao superar um tempo previamente salvo, a chegada exibe **NOVO RECORDE PESSOAL!**. Uma partida mais lenta mantém o recorde anterior. A orientação entre carro e checkpoint é testada sem exigir renderização 3D.
 

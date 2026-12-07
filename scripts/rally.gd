@@ -5,6 +5,8 @@ const Car = preload("res://scripts/car.gd")
 const TERRAIN_HALF := 88.0
 const TERRAIN_STEPS := 44
 const RECORD_PATH := "user://rally_best_time.txt"
+const ACTIVE_CHECKPOINT_COLOR := Color("#4af5df")
+const INACTIVE_CHECKPOINT_COLOR := Color("#fae68c")
 
 var car: Car
 var camera: Camera3D
@@ -15,6 +17,7 @@ var last_split := 0.0
 var medal := ""
 var best_time := -1.0
 var new_record := false
+var checkpoint_materials: Array[StandardMaterial3D] = []
 var next_checkpoint := 0
 var finished := false
 var checkpoints := [
@@ -111,18 +114,19 @@ func _create_terrain() -> void:
 	terrain_body.add_child(collider)
 
 
-func _add_prop(mesh: Mesh, position: Vector3, color: Color) -> void:
+func _add_prop(mesh: Mesh, position: Vector3, material: StandardMaterial3D) -> MeshInstance3D:
 	var visual := MeshInstance3D.new()
 	visual.mesh = mesh
 	visual.position = position
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 1.0
-	visual.material_override = mat
+	visual.material_override = material
 	add_child(visual)
+	return visual
 
 
 func _create_landmarks() -> void:
+	var stone_material := StandardMaterial3D.new()
+	stone_material.albedo_color = Color("#a9815f")
+	stone_material.roughness = 1.0
 	for i in range(30):
 		var angle := float(i) * TAU / 30.0
 		var distance := 19.0 + float((i * 13) % 48)
@@ -131,22 +135,27 @@ func _create_landmarks() -> void:
 		var stone := SphereMesh.new()
 		stone.radius = 0.6 + float(i % 4) * 0.35
 		stone.height = stone.radius * 1.4
-		_add_prop(stone, Vector3(x, _height(x, z) + 0.25, z), Color("#a9815f"))
+		_add_prop(stone, Vector3(x, _height(x, z) + 0.25, z), stone_material)
 
 
 func _create_checkpoints() -> void:
 	for index in range(checkpoints.size()):
 		var spot: Vector2 = checkpoints[index]
-		var color := Color("#4af5df") if index == 0 else Color("#fae68c")
+		var material := StandardMaterial3D.new()
+		material.albedo_color = ACTIVE_CHECKPOINT_COLOR if index == 0 else INACTIVE_CHECKPOINT_COLOR
+		material.roughness = 1.0
+		checkpoint_materials.append(material)
 		var beacon := CylinderMesh.new()
 		beacon.top_radius = 0.35
 		beacon.bottom_radius = 0.35
 		beacon.height = 5.0
-		_add_prop(beacon, Vector3(spot.x, _height(spot.x, spot.y) + 2.5, spot.y), color)
+		var beacon_visual := _add_prop(beacon, Vector3(spot.x, _height(spot.x, spot.y) + 2.5, spot.y), material)
+		beacon_visual.name = "Checkpoint%dBeacon" % (index + 1)
 		var topper := SphereMesh.new()
 		topper.radius = 1.1
 		topper.height = 2.2
-		_add_prop(topper, Vector3(spot.x, _height(spot.x, spot.y) + 5.4, spot.y), color)
+		var topper_visual := _add_prop(topper, Vector3(spot.x, _height(spot.x, spot.y) + 5.4, spot.y), material)
+		topper_visual.name = "Checkpoint%dTopper" % (index + 1)
 
 
 func _process(delta: float) -> void:
@@ -160,8 +169,11 @@ func _process(delta: float) -> void:
 		if Rules.reached_checkpoint(distance):
 			last_split = Rules.split_seconds(last_checkpoint_time, elapsed)
 			last_checkpoint_time = elapsed
+			checkpoint_materials[next_checkpoint].albedo_color = INACTIVE_CHECKPOINT_COLOR
 			next_checkpoint += 1
-			if next_checkpoint == checkpoints.size():
+			if next_checkpoint < checkpoints.size():
+				checkpoint_materials[next_checkpoint].albedo_color = ACTIVE_CHECKPOINT_COLOR
+			else:
 				finished = true
 				medal = Rules.medal_for_time(elapsed)
 				if Rules.beats_record(elapsed, best_time):
