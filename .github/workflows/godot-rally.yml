@@ -21,3 +21,6 @@ jobs:
       - name: Scene smoke test
         timeout-minutes: 2
         run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --script tests/test_scene_start.gd
+      - name: Personal record scene tests
+        timeout-minutes: 2
+        run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --script tests/test_record_scene.gd
