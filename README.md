@@ -44,7 +44,7 @@ A classificação e o cálculo de tempo por trecho estão isolados em `scripts/d
 
 Ao concluir os cinco checkpoints, o jogo compara seu tempo com o recorde salvo anteriormente. Se for sua primeira conclusão ou um tempo melhor, o novo recorde é gravado em `user://rally_best_time.txt`, no diretório de dados do Godot para este projeto. O HUD mostra `RECORDE PESSOAL` mesmo depois de reiniciar o jogo.
 
-O tempo só é registrado ao concluir a corrida. Empates, tempos inválidos e tentativas mais lentas não substituem o recorde. Os critérios são testados em `tests/test_driving_rules.gd`.
+O tempo só é registrado ao concluir a corrida. Empates, tempos inválidos e tentativas mais lentas não substituem o recorde. Os critérios são testados em `tests/test_driving_rules.gd`. O HUD só anuncia novo recorde após salvar. Se a gravação local falhar, a chegada continua válida e o recorde anterior é mantido, sem apagar o arquivo anterior para tentar substituí-lo. O teste de cena no Linux usa apenas um diretório de dados fictício.
 
 #### Navegação até os portais
 

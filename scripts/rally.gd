@@ -15,8 +15,10 @@ var elapsed := 0.0
 var last_checkpoint_time := 0.0
 var last_split := 0.0
 var medal := ""
+var record_path := RECORD_PATH
 var best_time := -1.0
 var new_record := false
+var record_save_failed := false
 var checkpoint_materials: Array[StandardMaterial3D] = []
 var next_checkpoint := 0
 var finished := false
@@ -177,9 +179,11 @@ func _process(delta: float) -> void:
 				finished = true
 				medal = Rules.medal_for_time(elapsed)
 				if Rules.beats_record(elapsed, best_time):
-					new_record = true
-					best_time = elapsed
-					_save_best_time()
+					if _save_best_time(elapsed):
+						best_time = elapsed
+						new_record = true
+					else:
+						record_save_failed = true
 	_refresh_hud()
 	if is_instance_valid(camera) and is_instance_valid(car):
 		var offset := car.global_transform.basis.z * 12.0 + Vector3(0, 6.0, 0)
@@ -194,6 +198,8 @@ func _refresh_hud() -> void:
 	var message := "RALLY FINALIZADO! R: REINICIAR" if finished else "SIGA OS MARCADORES"
 	if finished and new_record:
 		message = "NOVO RECORDE PESSOAL! R: REINICIAR"
+	elif finished and record_save_failed:
+		message = "RALLY FINALIZADO! RECORDE NAO SALVO. R: REINICIAR"
 	var split_text := "MEDALHA: %s" % medal if finished else "ULTIMO TRECHO: %.1f s" % last_split
 	var record_text := "%.1f s" % best_time if Rules.valid_record_time(best_time) else "SEM REGISTRO"
 	var guide := "TODOS OS CHECKPOINTS CONCLUIDOS"
@@ -209,9 +215,9 @@ func _refresh_hud() -> void:
 	]
 
 func _load_best_time() -> void:
-	if not FileAccess.file_exists(RECORD_PATH):
+	if not FileAccess.file_exists(record_path):
 		return
-	var file := FileAccess.open(RECORD_PATH, FileAccess.READ)
+	var file := FileAccess.open(record_path, FileAccess.READ)
 	if file == null:
 		return
 	var loaded: float = file.get_as_text().strip_edges().to_float()
@@ -219,7 +225,19 @@ func _load_best_time() -> void:
 		best_time = loaded
 
 
-func _save_best_time() -> void:
-	var file := FileAccess.open(RECORD_PATH, FileAccess.WRITE)
-	if file != null:
-		file.store_string("%.3f" % best_time)
+func _save_best_time(candidate: float) -> bool:
+	var staging := "%s.%s.%s.tmp" % [record_path, OS.get_process_id(), Time.get_ticks_usec()]
+	if FileAccess.file_exists(staging):
+		return false
+	var file := FileAccess.open(staging, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string("%.3f" % candidate)
+	file.flush()
+	var written := file.get_error() == OK
+	file.close()
+	if written and DirAccess.rename_absolute(staging, record_path) == OK:
+		return true
+	# The previous record is never removed as a fallback.
+	DirAccess.remove_absolute(staging)
+	return false
