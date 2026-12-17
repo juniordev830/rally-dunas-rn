@@ -53,6 +53,42 @@ O HUD agora apresenta a **distância ao próximo checkpoint** e indica se ele fi
 
 Ao superar um tempo previamente salvo, a chegada exibe **NOVO RECORDE PESSOAL!**. Uma partida mais lenta mantém o recorde anterior. A orientação entre carro e checkpoint é testada sem exigir renderização 3D.
 
+## Mapa de arquitetura
+
+```mermaid
+flowchart TD
+    subgraph GAME["Protótipo 3D · Godot"]
+        scene("Cena de entrada<br/>scenes/main.tscn")
+        rally("Terreno, câmera, portais e HUD<br/>scripts/rally.gd")
+        car("Veículo e controles arcade<br/>scripts/car.gd")
+        scene -->|"instancia o controlador"| rally
+        rally -->|"cria, posiciona e acompanha"| car
+    end
+    subgraph RULES["Regras e persistência"]
+        rules("Velocidade, medalhas e portais<br/>scripts/driving_rules.gd")
+        data[("Recorde pessoal<br/>user://rally_best_time.txt")]
+    end
+    subgraph SIM["Simulação independente · Python"]
+        core("Veículo e corrida determinística<br/>core.py")
+        tests("Testes da simulação<br/>tests/test_core.py")
+        tests -->|"verificam as regras do núcleo"| core
+    end
+    rally -->|"classifica tempos e detecta portais"| rules
+    car -->|"calcula aceleração e limites"| rules
+    rally -->|"lê ou grava um novo recorde"| data
+
+    classDef game fill:#E0EDFA,stroke:#49678B,color:#162C41
+    classDef logic fill:#DCEDE6,stroke:#456A56,color:#15382B
+    classDef sim fill:#F4E8D4,stroke:#806746,color:#392913
+    class scene,rally,car game
+    class rules,data logic
+    class core,tests sim
+```
+
+Código: [cena Godot](scenes/main.tscn) · [controlador da corrida](scripts/rally.gd) · [carro](scripts/car.gd) · [regras arcade](scripts/driving_rules.gd) · [simulação Python](core.py) · [testes Python](tests/test_core.py).
+
+O núcleo Python não é carregado pelo jogo Godot. O arquivo de recorde fica no diretório de dados do Godot, fora da árvore do repositório.
+
 ## Núcleo Python e planejamento
 
 ### Primeira pista de teste
