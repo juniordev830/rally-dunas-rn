@@ -160,10 +160,15 @@ func _create_checkpoints() -> void:
 		topper_visual.name = "Checkpoint%dTopper" % (index + 1)
 
 
-func _process(delta: float) -> void:
-	if Input.is_key_pressed(KEY_R):
-		get_tree().reload_current_scene()
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or key.keycode != KEY_R or not key.pressed or key.echo:
 		return
+	get_viewport().set_input_as_handled()
+	get_tree().reload_current_scene()
+
+
+func _process(delta: float) -> void:
 	if not finished:
 		elapsed += delta
 		var spot: Vector2 = checkpoints[next_checkpoint]
