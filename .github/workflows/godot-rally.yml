@@ -24,3 +24,6 @@ jobs:
       - name: Personal record scene tests
         timeout-minutes: 2
         run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --script tests/test_record_scene.gd
+      - name: Restart input test
+        timeout-minutes: 2
+        run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --script tests/test_restart_input.gd

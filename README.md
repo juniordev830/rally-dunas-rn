@@ -16,7 +16,7 @@
 - **W / seta para cima:** acelerar.
 - **S / seta para baixo:** frear e dar ré.
 - **A/D / setas esquerda-direita:** virar.
-- **R:** reiniciar a corrida.
+- **R:** reiniciar a corrida. Segurar a tecla não recarrega a pista repetidamente; solte e pressione novamente para outro reinício.
 
 ### Como executar
 1. Instale Godot 4.2+ (versão GDScript).
@@ -26,6 +26,7 @@
 ```bash
 godot --headless --path . --script tests/test_driving_rules.gd
 godot --headless --path . --script tests/test_scene_start.gd
+godot --headless --path . --script tests/test_restart_input.gd
 ```
 
 O teste de cena verifica a inicialização em checkout limpo e confirma que o destaque muda ao cruzar cada checkpoint, sem precisar abrir o editor.
