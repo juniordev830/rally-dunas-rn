@@ -20,7 +20,14 @@ func _check_restart() -> void:
 	if change_scene_to_file(SCENE) != OK:
 		_fail("Could not open the rally scene.")
 		return
-	await scene_changed
+	# Godot 4.3 has no SceneTree.scene_changed signal. Scene creation is deferred.
+	for _frame in range(16):
+		if current_scene != null:
+			break
+		await process_frame
+	if current_scene == null:
+		_fail("The rally scene was not ready after 16 frames.")
+		return
 	await process_frame
 	var initial := current_scene.get_instance_id()
 	_send_key(KEY_R, true)
