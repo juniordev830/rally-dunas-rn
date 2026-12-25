@@ -27,3 +27,9 @@ jobs:
       - name: Restart input test
         timeout-minutes: 2
         run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --script tests/test_restart_input.gd
+      - name: Record integrity and stale instances
+        timeout-minutes: 2
+        run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --script tests/test_record_integrity.gd
+      - name: Pause and resume scene
+        timeout-minutes: 2
+        run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --script tests/test_pause_scene.gd

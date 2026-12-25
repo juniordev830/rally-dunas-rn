@@ -4,7 +4,7 @@
 
 ## Jogo em Godot
 
-**Estado:** primeiro MVP experimental de rally 3D em **Godot 4**, inspirado visualmente nas paisagens de dunas do Rio Grande do Norte (não é reprodução cartográfica real).
+**Estado:** versão de fontes 0.1.0, MVP experimental de rally 3D em **Godot 4**, inspirado visualmente nas paisagens de dunas do Rio Grande do Norte (não é reprodução cartográfica real).
 
 ### Mecânicas
 - Veículo estilizado com aceleração, marcha a ré, atrito e direção arcade.
@@ -16,6 +16,7 @@
 - **W / seta para cima:** acelerar.
 - **S / seta para baixo:** frear e dar ré.
 - **A/D / setas esquerda-direita:** virar.
+- **P:** pausar/continuar sem avançar o relógio ou mover o carro.
 - **R:** reiniciar a corrida. Segurar a tecla não recarrega a pista repetidamente; solte e pressione novamente para outro reinício.
 
 ### Como executar
@@ -27,6 +28,9 @@
 godot --headless --path . --script tests/test_driving_rules.gd
 godot --headless --path . --script tests/test_scene_start.gd
 godot --headless --path . --script tests/test_restart_input.gd
+godot --headless --path . --script tests/test_record_scene.gd
+godot --headless --path . --script tests/test_record_integrity.gd
+godot --headless --path . --script tests/test_pause_scene.gd
 ```
 
 O teste de cena verifica a inicialização em checkout limpo e confirma que o destaque muda ao cruzar cada checkpoint, sem precisar abrir o editor.
@@ -39,13 +43,13 @@ Não há física de pneus realista, colisão de rochas, múltiplos carros, áudi
 
 A corrida agora informa o tempo gasto desde o checkpoint anterior. Ao completar os cinco checkpoints em ordem, o jogador recebe uma medalha conforme o tempo total: **ouro até 55 segundos**, **prata até 90 segundos** e **bronze acima disso**. Os limites são metas de um jogo, não classificações oficiais de rally.
 
-A classificação e o cálculo de tempo por trecho estão isolados em `scripts/driving_rules.gd`, com testes de valores de fronteira e entradas inválidas. Os tempos reiniciam ao pressionar **R**, sem salvamento permanente de recordes.
+A classificação e o cálculo de tempo por trecho estão isolados em `scripts/driving_rules.gd`, com testes de valores de fronteira e entradas inválidas. Os tempos por trecho reiniciam ao pressionar **R**; o recorde pessoal concluído permanece salvo.
 
 ### Recorde pessoal salvo entre partidas
 
 Ao concluir os cinco checkpoints, o jogo compara seu tempo com o recorde salvo anteriormente. Se for sua primeira conclusão ou um tempo melhor, o novo recorde é gravado em `user://rally_best_time.txt`, no diretório de dados do Godot para este projeto. O HUD mostra `RECORDE PESSOAL` mesmo depois de reiniciar o jogo.
 
-O tempo só é registrado ao concluir a corrida. Empates, tempos inválidos e tentativas mais lentas não substituem o recorde. Os critérios são testados em `tests/test_driving_rules.gd`. O HUD só anuncia novo recorde após salvar. Se a gravação local falhar, a chegada continua válida e o recorde anterior é mantido, sem apagar o arquivo anterior para tentar substituí-lo. O teste de cena no Linux usa apenas um diretório de dados fictício.
+O tempo só é registrado ao concluir a corrida. Empates, tempos inválidos e tentativas mais lentas não substituem o recorde. Os critérios são testados em `tests/test_driving_rules.gd`. O HUD só anuncia novo recorde após salvar. A comparação usa milissegundos, preserva o arquivo inválido (até 128 bytes aceitos, somente números positivos finitos) e relê o melhor tempo salvo antes de concluir. Gravações exatamente simultâneas não são transacionais. Se o arquivo estiver inválido, faça cópia e revise manualmente antes de removê-lo. Após a chegada, o movimento permanece congelado até reiniciar. Se a gravação local falhar, a chegada continua válida e o recorde anterior é mantido, sem apagar o arquivo anterior para tentar substituí-lo. O teste de cena no Linux usa apenas um diretório de dados fictício.
 
 #### Navegação até os portais
 
@@ -64,7 +68,7 @@ flowchart TD
             rally("Terreno, câmera, portais e HUD<br/>scripts/rally.gd")
             car("Veículo e controles arcade<br/>scripts/car.gd")
             scene -->|"instancia o controlador"| rally
-            rally -->|"cria, posiciona e acompanha"| car
+            rally -->|"cria, pausa e encerra física"| car
         end
         subgraph RULES["Regras e persistência"]
             rules("Velocidade, medalhas e portais<br/>scripts/driving_rules.gd")
@@ -77,7 +81,7 @@ flowchart TD
         end
         rally -->|"classifica tempos e detecta portais"| rules
         car -->|"calcula aceleração e limites"| rules
-        rally -->|"lê ou grava um novo recorde"| data
+        rally -->|"valida, relê e grava temporário"| data
 
     end
     classDef game fill:#E0EDFA,stroke:#49678B,color:#162C41
@@ -153,3 +157,16 @@ O GitHub Actions executa a suíte em cada PR. A lista de tarefas do roteiro acim
 Como testaria que um checkpoint visitado fora da ordem não antecipa a chegada? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
 
 Mantido por [João Junior](https://github.com/juniordev830).
+
+## Pacote de fontes local
+
+    python -m unittest discover -s tests -v
+    python tools/build_source_release.py rally-dunas-rn-0.1.0.zip
+
+O ZIP MIT contém somente fontes, cenas geométricas, testes, documentação e SHA256SUMS.
+Duas construções na mesma revisão produzem bytes idênticos. O teste extrai e executa
+a demonstração Python em pasta separada. O arquivo de saída é novo (não sobrescreve).
+Instale Godot 4 separadamente para abrir a cena; não há motor, áudio ou assets
+externos no pacote. Preserve o ZIP anterior e uma cópia do recorde para eventual
+retorno de versão. A distribuição de executável e validação gráfica e em dispositivo
+real ainda não foram realizadas.

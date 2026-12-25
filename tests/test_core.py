@@ -60,7 +60,7 @@ class RallyTests(unittest.TestCase):
 
     def test_invalid_controls(self):
         car = Vehicle()
-        for x, y, dt in [(2,0,.05),(0,-2,.05),(0,0,1),(float("nan"),0,.05)]:
+        for x, y, dt in [(2,0,.05),(0,-2,.05),(0,0,1),(float("nan"),0,.05),(10**1000,0,.05),(0,10**1000,.05),(0,0,10**1000)]:
             with self.assertRaises(ValueError):
                 car.drive(x, y, dt)
         self.assertEqual(car, Vehicle())
