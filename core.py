@@ -4,9 +4,15 @@ from math import cos, sin, radians, isfinite
 
 
 def number(value, label):
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{label} must be finite")
-    return float(value)
+    try:
+        numeric = float(value)
+    except OverflowError as error:
+        raise ValueError(f"{label} must be finite") from error
+    if not isfinite(numeric):
+        raise ValueError(f"{label} must be finite")
+    return numeric
 
 
 @dataclass

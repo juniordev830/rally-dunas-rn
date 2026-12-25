@@ -5,6 +5,7 @@ const Car = preload("res://scripts/car.gd")
 const TERRAIN_HALF := 88.0
 const TERRAIN_STEPS := 44
 const RECORD_PATH := "user://rally_best_time.txt"
+const MAX_RECORD_BYTES := 128
 const ACTIVE_CHECKPOINT_COLOR := Color("#4af5df")
 const INACTIVE_CHECKPOINT_COLOR := Color("#fae68c")
 
@@ -22,6 +23,7 @@ var record_save_failed := false
 var checkpoint_materials: Array[StandardMaterial3D] = []
 var next_checkpoint := 0
 var finished := false
+var paused := false
 var checkpoints := [
 	Vector2(23, -22),
 	Vector2(47, 8),
@@ -162,14 +164,20 @@ func _create_checkpoints() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key == null or key.keycode != KEY_R or not key.pressed or key.echo:
+	if key == null or not key.pressed or key.echo:
 		return
-	get_viewport().set_input_as_handled()
-	get_tree().reload_current_scene()
+	if key.keycode == KEY_R:
+		get_viewport().set_input_as_handled()
+		get_tree().reload_current_scene()
+	elif key.keycode == KEY_P and not finished:
+		get_viewport().set_input_as_handled()
+		paused = not paused
+		car.set_physics_process(not paused)
+		_refresh_hud()
 
 
 func _process(delta: float) -> void:
-	if not finished:
+	if not finished and not paused:
 		elapsed += delta
 		var spot: Vector2 = checkpoints[next_checkpoint]
 		var distance := Vector2(car.global_position.x, car.global_position.z).distance_to(spot)
@@ -183,12 +191,21 @@ func _process(delta: float) -> void:
 			else:
 				finished = true
 				medal = Rules.medal_for_time(elapsed)
-				if Rules.beats_record(elapsed, best_time):
-					if _save_best_time(elapsed):
-						best_time = elapsed
-						new_record = true
-					else:
-						record_save_failed = true
+				car.speed = 0.0
+				car.velocity = Vector3.ZERO
+				car.set_physics_process(false)
+				# Refresh an already completed record from another instance.
+				# This is not a transaction between simultaneous writers.
+				if not _load_best_time():
+					record_save_failed = true
+				else:
+					var candidate := snappedf(elapsed, 0.001)
+					if Rules.beats_record(candidate, best_time):
+						if _save_best_time(candidate):
+							best_time = candidate
+							new_record = true
+						else:
+							record_save_failed = true
 	_refresh_hud()
 	if is_instance_valid(camera) and is_instance_valid(car):
 		var offset := car.global_transform.basis.z * 12.0 + Vector3(0, 6.0, 0)
@@ -200,7 +217,7 @@ func _refresh_hud() -> void:
 	if not is_instance_valid(hud):
 		return
 	var checkpoint_text := "CONCLUIDO" if finished else "%d / %d" % [next_checkpoint + 1, checkpoints.size()]
-	var message := "RALLY FINALIZADO! R: REINICIAR" if finished else "SIGA OS MARCADORES"
+	var message := "RALLY FINALIZADO! R: REINICIAR" if finished else ("PAUSADO - P: CONTINUAR" if paused else "SIGA OS MARCADORES")
 	if finished and new_record:
 		message = "NOVO RECORDE PESSOAL! R: REINICIAR"
 	elif finished and record_save_failed:
@@ -215,19 +232,30 @@ func _refresh_hud() -> void:
 		var facing := -car.global_transform.basis.z
 		var forward := Vector2(facing.x, facing.z)
 		guide = "PROXIMO PORTAL: %.0f m / %s" % [to_target.length(), Rules.checkpoint_direction(forward, to_target)]
-	hud.text = "RALLY DUNAS RN  •  PROTOTIPO\nVELOCIDADE: %d km/h    CHECKPOINT: %s\nTEMPO: %.1f s       %s\n%s\n%s\nRECORDE PESSOAL: %s\nWASD / SETAS: DIRIGIR       R: REINICIAR" % [
+	hud.text = "RALLY DUNAS RN  •  PROTOTIPO\nVELOCIDADE: %d km/h    CHECKPOINT: %s\nTEMPO: %.1f s       %s\n%s\n%s\nRECORDE PESSOAL: %s\nWASD / SETAS: DIRIGIR       P: PAUSA       R: REINICIAR" % [
 		Rules.speed_kmh(car.speed), checkpoint_text, elapsed, message, split_text, guide, record_text
 	]
 
-func _load_best_time() -> void:
+## Return false for an unreadable or malformed existing record without replacing it.
+func _load_best_time() -> bool:
 	if not FileAccess.file_exists(record_path):
-		return
+		return true
 	var file := FileAccess.open(record_path, FileAccess.READ)
 	if file == null:
-		return
-	var loaded: float = file.get_as_text().strip_edges().to_float()
-	if Rules.valid_record_time(loaded):
+		return false
+	var raw := file.get_buffer(MAX_RECORD_BYTES + 1)
+	file.close()
+	if raw.size() > MAX_RECORD_BYTES:
+		return false
+	var value := raw.get_string_from_utf8().strip_edges()
+	if not value.is_valid_float():
+		return false
+	var loaded := value.to_float()
+	if not Rules.valid_record_time(loaded):
+		return false
+	if not Rules.valid_record_time(best_time) or loaded < best_time:
 		best_time = loaded
+	return true
 
 
 func _save_best_time(candidate: float) -> bool:
