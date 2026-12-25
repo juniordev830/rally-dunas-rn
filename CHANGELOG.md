@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## Não lançado
+- Pausa automática ao perder foco da aplicação; retorno exige retomada explícita com P, sem alterar corrida concluída.
+
 ## 0.1.0 — protótipo local
 - Pausa e retorno com P, sem avançar o relógio ou o carro durante a pausa.
 - Bloqueio do movimento após a chegada.

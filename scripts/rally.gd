@@ -171,9 +171,22 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_tree().reload_current_scene()
 	elif key.keycode == KEY_P and not finished:
 		get_viewport().set_input_as_handled()
-		paused = not paused
-		car.set_physics_process(not paused)
-		_refresh_hud()
+		_set_paused(not paused)
+
+
+func _notification(what: int) -> void:
+	# Switching away must not consume race time or carry the car forward.
+	# Returning to the game requires an explicit P press to resume.
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(car):
+		_set_paused(true)
+
+
+func _set_paused(value: bool) -> void:
+	if finished or paused == value:
+		return
+	paused = value
+	car.set_physics_process(not paused)
+	_refresh_hud()
 
 
 func _process(delta: float) -> void:

@@ -30,6 +30,30 @@ func _check() -> void:
 	if race.get("paused") or not race.get("car").is_physics_processing() or not is_equal_approx(race.get("elapsed"), initial + 0.5):
 		_fail("Resuming must restore the clock and vehicle.")
 		return
+	# Focus can leave the game even when no keyboard event is delivered.
+	var before_focus: float = race.get("elapsed")
+	race.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	race.call("_process", 2.0)
+	if not race.get("paused") or race.get("elapsed") != before_focus or race.get("car").is_physics_processing():
+		_fail("Losing application focus must pause the race and stop vehicle physics.")
+		return
+	race.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	race.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	if not race.get("paused"):
+		_fail("Repeated focus loss and returning to the game must not resume it.")
+		return
+	_key(race)
+	if race.get("paused") or not race.get("car").is_physics_processing():
+		_fail("P must resume after returning to the game.")
+		return
+	# A completed race must not be changed by focus notifications.
+	race.set("finished", true)
+	race.get("car").set_physics_process(false)
+	race.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	race.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	if race.get("paused") or race.get("car").is_physics_processing():
+		_fail("Focus notifications must not change a completed race.")
+		return
 	race.free()
 	print("Rally pause: camera scene clock and vehicle pause/resume verified")
 	quit()
