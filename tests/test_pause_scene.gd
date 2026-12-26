@@ -16,10 +16,16 @@ func _check() -> void:
 	race.set("record_path", "user://rally-pause-fixture-%s.txt" % OS.get_process_id())
 	root.add_child(race)
 	var initial: float = race.get("elapsed")
+	if not race.get("hud").text.contains("P: PAUSA") or not race.get("hud").text.contains("C: RECUPERAR"):
+		_fail("Active race must show the available actions.")
+		return
 	_key(race)
 	race.call("_process", 1.0)
 	if not race.get("paused") or race.get("elapsed") != initial or race.get("car").is_physics_processing() or not race.get("hud").text.contains("PAUSADO"):
 		_fail("Paused game must freeze clock and vehicle.")
+		return
+	if race.get("hud").text.contains("P: PAUSA") or race.get("hud").text.contains("C: RECUPERAR") or race.get("hud").text.contains("WASD") or not race.get("hud").text.contains("P: CONTINUAR"):
+		_fail("Paused HUD must display only available actions.")
 		return
 	_key(race, true)
 	if not race.get("paused"):
@@ -29,6 +35,9 @@ func _check() -> void:
 	race.call("_process", 0.5)
 	if race.get("paused") or not race.get("car").is_physics_processing() or not is_equal_approx(race.get("elapsed"), initial + 0.5):
 		_fail("Resuming must restore the clock and vehicle.")
+		return
+	if not race.get("hud").text.contains("P: PAUSA") or not race.get("hud").text.contains("C: RECUPERAR"):
+		_fail("Resumed race must show its active controls.")
 		return
 	# Focus can leave the game even when no keyboard event is delivered.
 	var before_focus: float = race.get("elapsed")
@@ -53,6 +62,10 @@ func _check() -> void:
 	race.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	if race.get("paused") or race.get("car").is_physics_processing():
 		_fail("Focus notifications must not change a completed race.")
+		return
+	race.call("_refresh_hud")
+	if race.get("hud").text.contains("P: PAUSA") or race.get("hud").text.contains("P: CONTINUAR") or race.get("hud").text.contains("C: RECUPERAR") or race.get("hud").text.contains("WASD") or not race.get("hud").text.contains("R: REINICIAR"):
+		_fail("Completed race must display restart, without unavailable actions.")
 		return
 	race.free()
 	print("Rally pause: camera scene clock and vehicle pause/resume verified")
