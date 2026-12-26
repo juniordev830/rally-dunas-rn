@@ -1,6 +1,7 @@
 # Histórico de versões
 
 ## Não lançado
+- Recuperação com C no último checkpoint concluído ou na largada, mantendo tempo, progresso, trechos e recorde; bloqueada durante pausa ou chegada.
 - Pausa automática ao perder foco da aplicação; retorno exige retomada explícita com P, sem alterar corrida concluída.
 
 ## 0.1.0 — protótipo local

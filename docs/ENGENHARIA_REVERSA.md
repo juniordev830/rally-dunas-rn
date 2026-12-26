@@ -2,7 +2,7 @@
 
 ## Objetivo e fluxo
 
-Rally em dunas fictícias com checkpoints e tempo de prova. rally.gd constrói o relevo, a rota e os checkpoints. car.gd controla o veículo e driving_rules.gd calcula velocidade, splits e medalhas.
+Rally em dunas fictícias com checkpoints e tempo de prova. rally.gd constrói o relevo, a rota e os checkpoints e recupera o carro com C durante corrida ativa, sem apagar o progresso. car.gd controla o veículo e driving_rules.gd calcula velocidade, splits e medalhas.
 
 **Tecnologias identificadas** · GDScript, Python, Godot.
 
@@ -15,7 +15,7 @@ Rally em dunas fictícias com checkpoints e tempo de prova. rally.gd constrói o
 | [core.py](../core.py) | Implementação | `number`, `Vehicle`, `Vehicle.drive`, `Rally`, `Rally.reset`, `Rally.start`, `Rally.pause`, `Rally.tick`, `Rally.checkpoint` |
 | [scripts/car.gd](../scripts/car.gd) | Implementação | `_ready`, `_part`, `_physics_process` |
 | [scripts/driving_rules.gd](../scripts/driving_rules.gd) | Implementação | `next_speed`, `reached_checkpoint`, `speed_kmh`, `medal_for_time`, `split_seconds`, `valid_record_time`, `beats_record`, `checkpoint_direction` |
-| [scripts/rally.gd](../scripts/rally.gd) | Implementação | `_ready`, `_height`, `_create_environment`, `_create_terrain`, `_add_prop`, `_create_landmarks`, `_create_checkpoints`, `_process`, `_refresh_hud, _load_best_time, _save_best_time` |
+| [scripts/rally.gd](../scripts/rally.gd) | Implementação | `_ready`, `_height`, `_create_environment`, `_create_terrain`, `_add_prop`, `_create_landmarks`, `_create_checkpoints`, `_recover_car`, `_process`, `_refresh_hud, _load_best_time, _save_best_time` |
 | [scenes/main.tscn](../scenes/main.tscn) | Cena Godot versionada | — |
 
 ## Configuração e referências
