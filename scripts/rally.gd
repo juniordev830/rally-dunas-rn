@@ -169,9 +169,28 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if key.keycode == KEY_R:
 		get_viewport().set_input_as_handled()
 		get_tree().reload_current_scene()
+	elif key.keycode == KEY_C and not paused and not finished:
+		get_viewport().set_input_as_handled()
+		_recover_car()
 	elif key.keycode == KEY_P and not finished:
 		get_viewport().set_input_as_handled()
 		_set_paused(not paused)
+
+
+## Return the arcade car to the most recent completed checkpoint (or start).
+## Time, completed checkpoints, splits and personal records are not reset.
+func _recover_car() -> void:
+	var anchor := Vector2.ZERO
+	if next_checkpoint > 0:
+		anchor = checkpoints[next_checkpoint - 1]
+	car.global_position = Vector3(anchor.x, _height(anchor.x, anchor.y) + 3.0, anchor.y)
+	var target: Vector2 = checkpoints[next_checkpoint]
+	car.look_at(Vector3(target.x, car.global_position.y, target.y))
+	car.speed = 0.0
+	car.velocity = Vector3.ZERO
+	camera.global_position = car.global_position + car.global_transform.basis.z * 12.0 + Vector3(0, 6.0, 0)
+	camera.look_at(car.global_position + Vector3.UP * 1.6)
+	_refresh_hud()
 
 
 func _notification(what: int) -> void:
@@ -245,7 +264,7 @@ func _refresh_hud() -> void:
 		var facing := -car.global_transform.basis.z
 		var forward := Vector2(facing.x, facing.z)
 		guide = "PROXIMO PORTAL: %.0f m / %s" % [to_target.length(), Rules.checkpoint_direction(forward, to_target)]
-	hud.text = "RALLY DUNAS RN  •  PROTOTIPO\nVELOCIDADE: %d km/h    CHECKPOINT: %s\nTEMPO: %.1f s       %s\n%s\n%s\nRECORDE PESSOAL: %s\nWASD / SETAS: DIRIGIR       P: PAUSA       R: REINICIAR" % [
+	hud.text = "RALLY DUNAS RN  •  PROTOTIPO\nVELOCIDADE: %d km/h    CHECKPOINT: %s\nTEMPO: %.1f s       %s\n%s\n%s\nRECORDE PESSOAL: %s\nWASD / SETAS: DIRIGIR       P: PAUSA       R: REINICIAR\nC: RECUPERAR NO ULTIMO CHECKPOINT" % [
 		Rules.speed_kmh(car.speed), checkpoint_text, elapsed, message, split_text, guide, record_text
 	]
 

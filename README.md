@@ -17,6 +17,7 @@
 - **S / seta para baixo:** frear e dar ré.
 - **A/D / setas esquerda-direita:** virar.
 - **P:** pausar/continuar sem avançar o relógio ou mover o carro. Ao trocar de aplicativo ou perder o foco da aplicação, a corrida pausa automaticamente; voltar ao jogo não retoma o tempo até pressionar **P**.
+- **C:** recuperar o carro no último checkpoint concluído (ou na largada), voltado ao próximo portal, com velocidade zerada. O cronômetro, os trechos e o progresso são mantidos; o recorde não é alterado. Disponível apenas durante a corrida ativa.
 - **R:** reiniciar a corrida. Segurar a tecla não recarrega a pista repetidamente; solte e pressione novamente para outro reinício.
 
 ### Como executar
@@ -33,7 +34,7 @@ godot --headless --path . --script tests/test_record_integrity.gd
 godot --headless --path . --script tests/test_pause_scene.gd
 ```
 
-O teste de cena verifica a inicialização em checkout limpo e confirma que o destaque muda ao cruzar cada checkpoint, sem precisar abrir o editor. O teste de pausa simula notificações de perda e retorno de foco, verificando que o relógio e a física só voltam após P e que uma corrida concluída não é alterada.
+O teste de entrada verifica também a recuperação com C, incluindo a largada, o último checkpoint concluído, preservação do cronômetro e estados de pausa/chegada. O teste de cena verifica a inicialização em checkout limpo e confirma que o destaque muda ao cruzar cada checkpoint, sem precisar abrir o editor. O teste de pausa simula notificações de perda e retorno de foco, verificando que o relógio e a física só voltam após P e que uma corrida concluída não é alterada.
 
 ### Limitações
 Não há física de pneus realista, colisão de rochas, múltiplos carros, áudio, savegame, pista de competição oficial ou mapas geográficos reais. Os visuais são gerados por código e ainda precisam de validação na janela do editor. O projeto é uma demonstração de programação gráfica e simulação.
@@ -68,7 +69,7 @@ flowchart TD
             rally("Terreno, câmera, portais e HUD<br/>scripts/rally.gd")
             car("Veículo e controles arcade<br/>scripts/car.gd")
             scene -->|"instancia o controlador"| rally
-            rally -->|"cria, pausa (P ou perda de foco) e encerra física"| car
+            rally -->|"cria, recupera (C), pausa (P ou perda de foco) e encerra física"| car
         end
         subgraph RULES["Regras e persistência"]
             rules("Velocidade, medalhas e portais<br/>scripts/driving_rules.gd")
@@ -118,7 +119,7 @@ Construir um circuito curto com terreno estilizado, veículo demonstrativo, linh
 
 1. Jogador completa circuito de teste com controles de teclado.
 2. Pular checkpoint não valida chegada.
-3. Travar o carro em obstáculo permite recuperação.
+3. Recuperar o carro preso ou fora do terreno com C sem perder checkpoints ou tempo.
 4. Cronômetro não avança quando a partida está pausada.
 5. O desempenho é medido em hardware definido e sem assets não licenciados.
 
