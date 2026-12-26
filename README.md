@@ -34,7 +34,7 @@ godot --headless --path . --script tests/test_record_integrity.gd
 godot --headless --path . --script tests/test_pause_scene.gd
 ```
 
-O teste de entrada verifica também a recuperação com C, incluindo a largada, o último checkpoint concluído, preservação do cronômetro e estados de pausa/chegada. O teste de cena verifica a inicialização em checkout limpo e confirma que o destaque muda ao cruzar cada checkpoint, sem precisar abrir o editor. O teste de pausa simula notificações de perda e retorno de foco, verificando que o relógio e a física só voltam após P e que uma corrida concluída não é alterada.
+O teste de entrada verifica também a recuperação com C, incluindo a largada, o último checkpoint concluído, preservação do cronômetro e estados de pausa/chegada. O teste de cena verifica a inicialização em checkout limpo e confirma que o destaque muda ao cruzar cada checkpoint, sem precisar abrir o editor. O teste de pausa simula notificações de perda e retorno de foco, verificando que o relógio e a física só voltam após P e que uma corrida concluída não é alterada. Também confere as instruções do HUD nas fases ativa, pausada, retomada e finalizada.
 
 ### Limitações
 Não há física de pneus realista, colisão de rochas, múltiplos carros, áudio, savegame, pista de competição oficial ou mapas geográficos reais. Os visuais são gerados por código e ainda precisam de validação na janela do editor. O projeto é uma demonstração de programação gráfica e simulação.
@@ -66,7 +66,7 @@ flowchart TD
     subgraph MAPA["Fluxo do projeto"]
         subgraph GAME["Protótipo 3D · Godot"]
             scene("Cena de entrada<br/>scenes/main.tscn")
-            rally("Terreno, câmera, portais e HUD<br/>scripts/rally.gd")
+            rally("Terreno, câmera, portais e HUD por estado<br/>scripts/rally.gd")
             car("Veículo e controles arcade<br/>scripts/car.gd")
             scene -->|"instancia o controlador"| rally
             rally -->|"cria, recupera (C), pausa (P ou perda de foco) e encerra física"| car

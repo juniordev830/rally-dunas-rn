@@ -264,8 +264,13 @@ func _refresh_hud() -> void:
 		var facing := -car.global_transform.basis.z
 		var forward := Vector2(facing.x, facing.z)
 		guide = "PROXIMO PORTAL: %.0f m / %s" % [to_target.length(), Rules.checkpoint_direction(forward, to_target)]
-	hud.text = "RALLY DUNAS RN  •  PROTOTIPO\nVELOCIDADE: %d km/h    CHECKPOINT: %s\nTEMPO: %.1f s       %s\n%s\n%s\nRECORDE PESSOAL: %s\nWASD / SETAS: DIRIGIR       P: PAUSA       R: REINICIAR\nC: RECUPERAR NO ULTIMO CHECKPOINT" % [
-		Rules.speed_kmh(car.speed), checkpoint_text, elapsed, message, split_text, guide, record_text
+	var controls := "WASD / SETAS: DIRIGIR       P: PAUSA       R: REINICIAR\nC: RECUPERAR NO ULTIMO CHECKPOINT"
+	if finished:
+		controls = "R: REINICIAR"
+	elif paused:
+		controls = "P: CONTINUAR       R: REINICIAR"
+	hud.text = "RALLY DUNAS RN  •  PROTOTIPO\nVELOCIDADE: %d km/h    CHECKPOINT: %s\nTEMPO: %.1f s       %s\n%s\n%s\nRECORDE PESSOAL: %s\n%s" % [
+		Rules.speed_kmh(car.speed), checkpoint_text, elapsed, message, split_text, guide, record_text, controls
 	]
 
 ## Return false for an unreadable or malformed existing record without replacing it.
