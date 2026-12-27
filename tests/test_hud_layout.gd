@@ -10,7 +10,7 @@ func _check() -> void:
 	race.process_mode = Node.PROCESS_MODE_DISABLED
 	root.add_child(race)
 	var hud := race.get("hud") as Label
-	var panel := hud.get_parent() as PanelContainer
+	var panel := hud.get_parent() as Panel
 	if panel == null:
 		_fail("The HUD needs a readable panel independent of the terrain colour.")
 		return
@@ -39,9 +39,14 @@ func _check() -> void:
 		# Query total first: Godot 4.3 shapes dirty lines in get_line_count().
 		var total_lines := hud.get_line_count()
 		var visible_lines := hud.get_visible_line_count()
-		if bounds.position.x < 0.0 or bounds.position.y < 0.0 or bounds.end.x > 1280.0 or bounds.end.y > 720.0 or text_bounds.end.x > bounds.size.x or text_bounds.end.y > bounds.size.y or total_lines < hud.text.count("\n") + 1 or visible_lines != total_lines:
+		var font_size := hud.get_theme_font_size("font_size")
+		if font_size < 18 or font_size > 24:
+			_fail("HUD legibility size is outside the 18–24 range.")
+			return
+		if bounds.position.x < 0.0 or bounds.position.y < 0.0 or bounds.end.x > 1280.0 or bounds.end.y > 720.0 or text_bounds.position.x < 0.0 or text_bounds.position.y < 0.0 or text_bounds.end.x > bounds.size.x or text_bounds.end.y > bounds.size.y or total_lines < hud.text.count("\n") + 1 or visible_lines != total_lines:
 			_fail("HUD content is clipped in state %s: panel=%s, text=%s, lines=%d/%d." % [state, bounds, text_bounds, visible_lines, total_lines])
 			return
+		print("HUD %s: %d px; %d/%d lines; panel %s" % [state, font_size, visible_lines, total_lines, bounds.size])
 	race.free()
 	print("Rally HUD layout: contrast and complete text bounds verified in five race states.")
 	quit()
