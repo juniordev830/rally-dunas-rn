@@ -8,10 +8,16 @@ const RECORD_PATH := "user://rally_best_time.txt"
 const MAX_RECORD_BYTES := 128
 const ACTIVE_CHECKPOINT_COLOR := Color("#4af5df")
 const INACTIVE_CHECKPOINT_COLOR := Color("#fae68c")
+const HUD_WIDTH := 620.0
+const HUD_PADDING := Vector2(18, 12)
+const HUD_HEIGHT_TARGET := 520.0
+const HUD_FONT_SIZE := 24
+const HUD_MIN_FONT_SIZE := 18
 
 var car: Car
 var camera: Camera3D
 var hud: Label
+var hud_panel: Panel
 var elapsed := 0.0
 var last_checkpoint_time := 0.0
 var last_split := 0.0
@@ -50,12 +56,32 @@ func _ready() -> void:
 	camera.look_at(car.global_position)
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	hud = Label.new()
-	hud.position = Vector2(27, 23)
-	hud.add_theme_font_size_override("font_size", 24)
-	hud.add_theme_color_override("font_color", Color("#fff4dd"))
-	layer.add_child(hud)
+	_create_hud(layer)
 	_refresh_hud()
+
+
+func _create_hud(layer: CanvasLayer) -> void:
+	# Keep the HUD readable independently of the procedurally lit scenery.
+	# A fixed-width Panel avoids autowrap/container minimum-size feedback
+	# during the first layout pass in older Godot 4 versions.
+	hud_panel = Panel.new()
+	hud_panel.position = Vector2(24, 20)
+	hud_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#22242b")
+	style.set_corner_radius_all(12)
+	hud_panel.add_theme_stylebox_override("panel", style)
+	layer.add_child(hud_panel)
+	hud_panel.size.x = HUD_WIDTH
+	hud = Label.new()
+	hud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_theme_font_size_override("font_size", HUD_FONT_SIZE)
+	hud.add_theme_constant_override("line_spacing", 3)
+	hud.add_theme_color_override("font_color", Color("#fff4dd"))
+	hud_panel.add_child(hud)
+	hud.position = HUD_PADDING
+	hud.size.x = HUD_WIDTH - 2.0 * HUD_PADDING.x
 
 
 func _height(x: float, z: float) -> float:
@@ -269,9 +295,23 @@ func _refresh_hud() -> void:
 		controls = "R: REINICIAR"
 	elif paused:
 		controls = "P: CONTINUAR       R: REINICIAR"
-	hud.text = "RALLY DUNAS RN  •  PROTOTIPO\nVELOCIDADE: %d km/h    CHECKPOINT: %s\nTEMPO: %.1f s       %s\n%s\n%s\nRECORDE PESSOAL: %s\n%s" % [
+	var text := "RALLY DUNAS RN  •  PROTOTIPO\nVELOCIDADE: %d km/h    CHECKPOINT: %s\nTEMPO: %.1f s\n%s\n%s\n%s\nRECORDE PESSOAL: %s\n%s" % [
 		Rules.speed_kmh(car.speed), checkpoint_text, elapsed, message, split_text, guide, record_text, controls
 	]
+	if text == hud.text:
+		return
+	hud.text = text
+	# Text metrics vary by engine version and backend. Measure at the
+	# configured width, and reduce the font only if the panel needs more
+	# than its intended height. Never clip the text or make it tiny.
+	var font_size := hud.get_theme_font_size("font_size")
+	var content_height := ceilf(hud.get_minimum_size().y) + 2.0
+	while content_height + 2.0 * HUD_PADDING.y > HUD_HEIGHT_TARGET and font_size > HUD_MIN_FONT_SIZE:
+		font_size -= 2
+		hud.add_theme_font_size_override("font_size", font_size)
+		content_height = ceilf(hud.get_minimum_size().y) + 2.0
+	hud.size.y = content_height
+	hud_panel.size.y = hud.size.y + 2.0 * HUD_PADDING.y
 
 ## Return false for an unreadable or malformed existing record without replacing it.
 func _load_best_time() -> bool:
