@@ -36,8 +36,11 @@ func _check() -> void:
 		await process_frame
 		var bounds := panel.get_rect()
 		var text_bounds := hud.get_rect()
-		if bounds.position.x < 0.0 or bounds.position.y < 0.0 or bounds.end.x > 1280.0 or bounds.end.y > 720.0 or text_bounds.end.x > bounds.size.x or text_bounds.end.y > bounds.size.y or hud.get_visible_line_count() != hud.get_line_count():
-			_fail("HUD content is clipped in state: %s" % state)
+		# Query total first: Godot 4.3 shapes dirty lines in get_line_count().
+		var total_lines := hud.get_line_count()
+		var visible_lines := hud.get_visible_line_count()
+		if bounds.position.x < 0.0 or bounds.position.y < 0.0 or bounds.end.x > 1280.0 or bounds.end.y > 720.0 or text_bounds.end.x > bounds.size.x or text_bounds.end.y > bounds.size.y or total_lines < hud.text.count("\n") + 1 or visible_lines != total_lines:
+			_fail("HUD content is clipped in state %s: panel=%s, text=%s, lines=%d/%d." % [state, bounds, text_bounds, visible_lines, total_lines])
 			return
 	race.free()
 	print("Rally HUD layout: contrast and complete text bounds verified in five race states.")

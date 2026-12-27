@@ -71,6 +71,10 @@ func _create_hud(layer: CanvasLayer) -> void:
 	layer.add_child(panel)
 	hud = Label.new()
 	hud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Shape wrapped text at the intended content width even before the first
+	# deferred container layout pass (including Godot 4.3).
+	hud.custom_minimum_size.x = 584
+	hud.size.x = 584
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_theme_font_size_override("font_size", 24)
 	hud.add_theme_constant_override("line_spacing", 3)
@@ -289,9 +293,20 @@ func _refresh_hud() -> void:
 		controls = "R: REINICIAR"
 	elif paused:
 		controls = "P: CONTINUAR       R: REINICIAR"
-	hud.text = "RALLY DUNAS RN  •  PROTOTIPO\nVELOCIDADE: %d km/h    CHECKPOINT: %s\nTEMPO: %.1f s\n%s\n%s\n%s\nRECORDE PESSOAL: %s\n%s" % [
+	var text := "RALLY DUNAS RN  •  PROTOTIPO\nVELOCIDADE: %d km/h    CHECKPOINT: %s\nTEMPO: %.1f s\n%s\n%s\n%s\nRECORDE PESSOAL: %s\n%s" % [
 		Rules.speed_kmh(car.speed), checkpoint_text, elapsed, message, split_text, guide, record_text, controls
 	]
+	if text == hud.text:
+		return
+	hud.text = text
+	# Godot 4.3 reports integer line heights but uses fractional shaped
+	# heights for visibility. Reserve rounding room for each wrapped line.
+	var lines := hud.get_line_count()
+	var height := 0.0
+	for line in range(lines):
+		height += hud.get_line_height(line) + 1.0
+	height += maxi(0, lines - 1) * hud.get_theme_constant("line_spacing")
+	hud.custom_minimum_size.y = maxf(height, hud.get_minimum_size().y)
 
 ## Return false for an unreadable or malformed existing record without replacing it.
 func _load_best_time() -> bool:
