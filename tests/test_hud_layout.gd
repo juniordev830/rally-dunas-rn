@@ -1,0 +1,48 @@
+extends SceneTree
+const Rally = preload("res://scenes/main.tscn")
+
+func _initialize() -> void:
+	call_deferred("_check")
+
+func _check() -> void:
+	var race := Rally.instantiate()
+	race.set("record_path", "user://rally-hud-layout-fixture-%s.txt" % OS.get_process_id())
+	race.process_mode = Node.PROCESS_MODE_DISABLED
+	root.add_child(race)
+	var hud := race.get("hud") as Label
+	var panel := hud.get_parent() as PanelContainer
+	if panel == null:
+		_fail("The HUD needs a readable panel independent of the terrain colour.")
+		return
+	var style := panel.get_theme_stylebox("panel") as StyleBoxFlat
+	if style == null or style.bg_color.a != 1.0:
+		_fail("The HUD needs an opaque background.")
+		return
+	var dark := style.bg_color.srgb_to_linear().get_luminance()
+	var light := hud.get_theme_color("font_color").srgb_to_linear().get_luminance()
+	if (light + 0.05) / (dark + 0.05) < 7.0:
+		_fail("The HUD needs a high-contrast opaque background and light text.")
+		return
+	if hud.autowrap_mode != TextServer.AUTOWRAP_WORD_SMART:
+		_fail("Long race messages must wrap rather than overflow the HUD.")
+		return
+	for state in ["active", "paused", "finished", "record", "save_failed"]:
+		race.set("paused", state == "paused")
+		race.set("finished", state in ["finished", "record", "save_failed"])
+		race.set("new_record", state == "record")
+		race.set("record_save_failed", state == "save_failed")
+		race.call("_refresh_hud")
+		await process_frame
+		await process_frame
+		var bounds := panel.get_rect()
+		var text_bounds := hud.get_rect()
+		if bounds.position.x < 0.0 or bounds.position.y < 0.0 or bounds.end.x > 1280.0 or bounds.end.y > 720.0 or text_bounds.end.x > bounds.size.x or text_bounds.end.y > bounds.size.y or hud.get_visible_line_count() != hud.get_line_count():
+			_fail("HUD content is clipped in state: %s" % state)
+			return
+	race.free()
+	print("Rally HUD layout: contrast and complete text bounds verified in five race states.")
+	quit()
+
+func _fail(message: String) -> void:
+	push_error(message)
+	quit(1)

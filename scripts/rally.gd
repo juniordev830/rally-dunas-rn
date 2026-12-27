@@ -50,12 +50,32 @@ func _ready() -> void:
 	camera.look_at(car.global_position)
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	hud = Label.new()
-	hud.position = Vector2(27, 23)
-	hud.add_theme_font_size_override("font_size", 24)
-	hud.add_theme_color_override("font_color", Color("#fff4dd"))
-	layer.add_child(hud)
+	_create_hud(layer)
 	_refresh_hud()
+
+
+func _create_hud(layer: CanvasLayer) -> void:
+	# Keep the HUD readable independently of the procedurally lit scenery.
+	var panel := PanelContainer.new()
+	panel.position = Vector2(24, 20)
+	panel.custom_minimum_size.x = 620
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#22242b")
+	style.set_corner_radius_all(12)
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	style.content_margin_top = 12
+	style.content_margin_bottom = 12
+	panel.add_theme_stylebox_override("panel", style)
+	layer.add_child(panel)
+	hud = Label.new()
+	hud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_theme_font_size_override("font_size", 24)
+	hud.add_theme_constant_override("line_spacing", 3)
+	hud.add_theme_color_override("font_color", Color("#fff4dd"))
+	panel.add_child(hud)
 
 
 func _height(x: float, z: float) -> float:
@@ -269,7 +289,7 @@ func _refresh_hud() -> void:
 		controls = "R: REINICIAR"
 	elif paused:
 		controls = "P: CONTINUAR       R: REINICIAR"
-	hud.text = "RALLY DUNAS RN  •  PROTOTIPO\nVELOCIDADE: %d km/h    CHECKPOINT: %s\nTEMPO: %.1f s       %s\n%s\n%s\nRECORDE PESSOAL: %s\n%s" % [
+	hud.text = "RALLY DUNAS RN  •  PROTOTIPO\nVELOCIDADE: %d km/h    CHECKPOINT: %s\nTEMPO: %.1f s\n%s\n%s\n%s\nRECORDE PESSOAL: %s\n%s" % [
 		Rules.speed_kmh(car.speed), checkpoint_text, elapsed, message, split_text, guide, record_text, controls
 	]
 

@@ -33,3 +33,6 @@ jobs:
       - name: Pause and resume scene
         timeout-minutes: 2
         run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --script tests/test_pause_scene.gd
+      - name: HUD contrast and layout
+        timeout-minutes: 2
+        run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --script tests/test_hud_layout.gd

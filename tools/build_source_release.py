@@ -15,6 +15,7 @@ FILES = (
     "tests/test_driving_rules.gd", "tests/test_record_scene.gd",
     "tests/test_restart_input.gd", "tests/test_scene_start.gd",
     "tests/test_record_integrity.gd", "tests/test_pause_scene.gd",
+    "tests/test_hud_layout.gd",
     "tests/test_package.py", "tools/build_source_release.py",
 )
 
